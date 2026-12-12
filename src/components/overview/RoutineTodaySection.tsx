@@ -308,8 +308,6 @@ export function RoutineTodaySection({ startStr, endStr, metricEndStr, period }: 
   )
 
   // Checklist
-  const pmoEntries = ov.pmo ?? []
-  const pmoAllEntries = ov.pmo_all ?? []
   const tidurEntries = ov.tidur ?? []
   // Tidur — data jam & durasi
   const tidurRows = tidurEntries
@@ -325,23 +323,6 @@ export function RoutineTodaySection({ startStr, endStr, metricEndStr, period }: 
     .filter((d) => d.jam > 0)
     .sort((a, b) => a.tgl.localeCompare(b.tgl))
 
-
-  const countDays = <T extends { tanggal?: string }>(entries: T[], match: (e: T) => boolean) =>
-    new Set(entries.filter(match).map(e => e.tanggal)).size
-  const checklist = [
-    { label: 'Bebas PMO', days: countDays(pmoEntries, e => e.status === 'berhasil') },
-    { label: 'Tidur tepat waktu', days: countDays(tidurEntries, e => e.status === 'tepat') },
-  ]
-  // Posisi saat ini = streak berjalan (hari berhasil beruntun terakhir)
-  const pmoCurrentStreak = (() => {
-    const sorted = [...pmoAllEntries].sort((a, b) => (a.tanggal || '').localeCompare(b.tanggal || ''))
-    let cur = 0
-    for (let i = sorted.length - 1; i >= 0; i--) {
-      if (sorted[i].status === 'berhasil') cur += 1
-      else break
-    }
-    return cur
-  })()
 
   const label = PERIOD_LABEL[period]
 
@@ -583,35 +564,6 @@ export function RoutineTodaySection({ startStr, endStr, metricEndStr, period }: 
                     })}
                   </div>
                 )}
-              </div>
-            </div>
-          </div>
-          <div className="mt-3 pt-3 border-t border-slate-100">
-            <div className="mt-1.5 flex items-end justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="min-w-0">
-                  {/* Rev: ikon panah di sebelah kanan teks; XyPie dihilangkan */}
-                  <div className="flex items-center gap-1">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 flex items-center gap-1">
-                      Bebas PMO
-                    </p>
-                    <Link href="/pmo" aria-label="Buka tab PMO" className="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors shrink-0">
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
-                  {isWeekly ? (
-                    <p className="mt-1 text-sm text-slate-500"><span className="font-semibold text-slate-900 tabular-nums">{checklist[0].days}/{daysElapsed}</span> berhasil</p>
-                  ) : (
-                    <p className="mt-1 flex items-baseline gap-1.5 leading-none">
-                      <span className={cn('text-[22px] font-bold tabular-nums', numColor(checklist[0].days >= daysElapsed))}>{checklist[0].days}<span className={cn('text-lg', numColorSoft(checklist[0].days >= daysElapsed))}>/{daysElapsed}</span></span>
-                      <span className="text-sm font-medium text-slate-500">berhasil</span>
-                    </p>
-                  )}
-                </div>
-              </div>
-              <div className="text-right">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Posisi Saat Ini</p>
-                <p className="text-sm font-bold text-slate-900 tabular-nums"><span className="bg-yellow-200/70 rounded px-1.5 py-0.5">{pmoCurrentStreak}</span> <span className="text-xs font-medium text-slate-500">hari</span></p>
               </div>
             </div>
           </div>
