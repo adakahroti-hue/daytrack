@@ -169,7 +169,6 @@ export function Header({ onMenuClick }: HeaderProps) {
   const isQuran = pathname === '/quran'
   const isMinumAir = pathname === '/minum-air'
   const isTidur = pathname === '/tidur'
-  const isMakan = pathname === '/makan'
   const isPmo = pathname === '/pmo'
   const isMasalah = pathname === '/masalah'
   // Tab baru: Arus Kas (Keuangan) & Sedekah (Ibadah) — journal, tanpa toolbar tanggal
@@ -205,12 +204,11 @@ export function Header({ onMenuClick }: HeaderProps) {
     isQuran ||
     isMinumAir ||
     isPmo ||
-    isTidur ||
-    isMakan
+    isTidur
   // Semua tab bergaya tabel Quran memakai toolbar navigasi tanggal + toggle periode di header.
   // Journal-type tabs sengaja TIDAK masuk isTableTab: data di-fetch semua (fetch all), tidak
   // terpengaruh filter waktu — termasuk Mental Block, Refleksi (masalah) & Playlist (kesenangan).
-  const isTableTab = isSholat || isQuran || isMinumAir || isTidur || isPmo || isMakan
+  const isTableTab = isSholat || isQuran || isMinumAir || isTidur || isPmo
   // Revisi: tombol show/hide filter tanggal — toggle & navigasi tanggal mobile baru tampil setelah diklik
   const [showMobileControls, setShowMobileControls] = useState(false)
 
@@ -293,7 +291,7 @@ export function Header({ onMenuClick }: HeaderProps) {
       )}
 
       {/* Page title & description — disembunyikan di tab yang punya header/konten sendiri */}
-      {!(isOverviewPage || isGoal || isWaktu || isHariIni || isSemua || isPrioritas || isMasalah || isArusKasBaru || isSedekahBaru || isMentalBlock || isSholat || isQuran || isMinumAir || isPmo || isTidur || isMakan || isKesenangan || isCatatan || isAlquran) && (
+      {!(isOverviewPage || isGoal || isWaktu || isHariIni || isSemua || isPrioritas || isMasalah || isArusKasBaru || isSedekahBaru || isMentalBlock || isSholat || isQuran || isMinumAir || isPmo || isTidur || isKesenangan || isCatatan || isAlquran) && (
       <div className="flex-1 min-w-0">
         <h1 className="flex items-center gap-2 text-lg font-semibold truncate">
           {(() => {
