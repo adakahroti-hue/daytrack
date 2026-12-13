@@ -109,7 +109,7 @@ function getSubPageFromPath(pathname: string): string | null {
 }
 
 function getCategoryTitle(category: string, period: Period, subPage: string | null, tugasView?: 'hari-ini' | 'semua' | 'selesai'): string {
-  if (category === 'tugas' && subPage === 'prioritas') return 'Tugas'
+  if (category === 'tugas' && subPage === 'prioritas') return 'Daftar Tugas'
 
   // Special handling for Tugas category - use internal view state
   if (category === 'tugas' && tugasView) {
@@ -165,7 +165,7 @@ function getCategoryTitle(category: string, period: Period, subPage: string | nu
         case 'monthly': return 'Overview Bulanan'
         case 'yearly': return 'Overview Tahunan'
       }
-    case 'tugas': return 'Jadwal Tugas'
+    case 'tugas': return 'Daftar Tugas'
     case 'ibadah': return 'Ibadah'
     case 'kesehatan': return 'Kesehatan'
     case 'mental':

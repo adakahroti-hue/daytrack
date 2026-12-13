@@ -32,7 +32,7 @@ const URUTAN_PRIORITAS: Record<string, number> = { p1: 0, p2: 1, p3: 2, p4: 3 }
 const WARNA_PRIORITAS: Record<string, string> = {
   p1: 'border-l-4 border-red-400',
   p2: 'border-l-4 border-amber-400',
-  p3: 'border-l-4 border-sky-400',
+  p3: 'border-l-4 border-slate-400',
   p4: 'border-l-4 border-green-400',
 }
 

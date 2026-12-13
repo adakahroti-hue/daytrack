@@ -96,7 +96,7 @@ const navigation: NavSection[] = [
     icon: Calendar,
     items: [
       { title: 'Waktu', href: '/jejak-waktu', icon: Timer },
-      { title: 'Tugas', href: '/tugas/prioritas', icon: Flag },
+      { title: 'Daftar Tugas', href: '/tugas/prioritas', icon: Flag },
       { title: 'Goal', href: '/goal', icon: Target },
     ],
   },
