@@ -22,7 +22,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { HandCoins, DollarSign,
+import { HandCoins,
   LayoutDashboard,
   Calendar,
   CalendarDays,
@@ -104,7 +104,6 @@ const navigation: NavSection[] = [
     title: 'Keuangan',
     icon: Wallet,
     items: [
-      { title: 'Arus Kas', href: '/arus-kas', icon: DollarSign },
       { title: 'Wishlist', href: '/keranjang', icon: ShoppingCart },
     ],
   },

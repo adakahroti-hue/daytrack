@@ -80,7 +80,6 @@ function getCategoryFromPath(pathname: string): string {
   if (pathname.startsWith('/tidur')) return 'kesehatan'
   if (pathname.startsWith('/masalah') || pathname.startsWith('/pmo') || pathname.startsWith('/kesenangan') || pathname.startsWith('/mental-block')) return 'mental'
   if (pathname.startsWith('/goal')) return 'goal'
-  if (pathname.startsWith('/arus-kas')) return 'keuangan'
   if (pathname.startsWith('/sedekah')) return 'ibadah'
   if (pathname.startsWith('/keranjang')) return 'keuangan'
   if (pathname.startsWith('/jejak-waktu')) return 'waktu'
@@ -101,7 +100,6 @@ function getSubPageFromPath(pathname: string): string | null {
   if (pathname.startsWith('/mental-block')) return 'mental-block'
   if (pathname.startsWith('/pmo')) return 'pmo'
   if (pathname.startsWith('/kesenangan')) return 'kesenangan'
-  if (pathname.startsWith('/arus-kas')) return 'arus-kas'
   if (pathname.startsWith('/sedekah')) return 'sedekah'
   if (pathname.startsWith('/keranjang')) return 'keranjang'
   if (pathname.startsWith('/goal')) return 'goal'
@@ -149,7 +147,6 @@ function getCategoryTitle(category: string, period: Period, subPage: string | nu
   if (category === 'goal') return 'Goal'
   if (category === 'keuangan' && subPage) {
     switch (subPage) {
-      case 'arus-kas': return 'Arus Kas'
       case 'keranjang': return 'Belanja'
     }
   }
@@ -219,7 +216,6 @@ function getCategoryDescription(category: string, period: Period, subPage: strin
   if (category === 'goal') return 'Target barang belanjaan & kebiasaan harian'
   if (category === 'keuangan' && subPage) {
     switch (subPage) {
-      case 'arus-kas': return 'Catat pemasukan dan pengeluaran Anda'
       case 'keranjang': return 'Catat rencana belanja Anda'
     }
   }

@@ -34,7 +34,7 @@ export async function middleware(request: NextRequest) {
   const protectedPaths = [
     '/overview', '/sholat', '/quran', '/doa', '/syukur', '/tidur', '/masalah',
     '/pmo', '/kesenangan', '/tugas', '/alquran', '/goal',
-    '/catatan', '/arus-kas', '/makan', '/sedekah', '/sholat-sunnah',
+    '/catatan', '/makan', '/sedekah', '/sholat-sunnah',
     '/mental-block', '/jejak-waktu', '/keranjang',
   ]
   const isProtectedPath = protectedPaths.some(path => request.nextUrl.pathname.startsWith(path))
