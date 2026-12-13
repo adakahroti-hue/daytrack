@@ -3,6 +3,7 @@
 import { format, startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfYear, endOfYear } from 'date-fns'
 import { type OverviewPeriod } from '@/components/overview/FocusTodaySection'
 import { RoutineTodaySection } from '@/components/overview/RoutineTodaySection'
+import { TugasPrimerSection } from '@/components/overview/TugasPrimerSection'
 import { useHeaderControls, getShotRange } from '@/components/layout/HeaderControls'
 
 // Revisi batch 18: kartu "Tugas" digabung ke grid Rutinitas (tema hitam-putih).
@@ -46,6 +47,9 @@ export default function OverviewPage() {
   return (
     <div className="space-y-3">
       <RoutineTodaySection startStr={startStr} endStr={endStr} metricEndStr={metricEndStr} period={summaryPeriod} />
+
+      {/* Tugas primer (tab Tugas → Prioritas) ditampilkan di Overview */}
+      <TugasPrimerSection />
     </div>
   )
 }
