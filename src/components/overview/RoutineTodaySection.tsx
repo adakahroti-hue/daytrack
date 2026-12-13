@@ -36,7 +36,7 @@ const QURAN_PILL_LABELS: Record<string, string> = {
   setelah_maghrib: 'Maghrib', setelah_isya: 'Isya',
 }
 
-function RoutineCard({
+export function RoutineCard({
   tint,
   icon: Icon,
   iconColor,
