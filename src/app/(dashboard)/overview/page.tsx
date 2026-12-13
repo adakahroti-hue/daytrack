@@ -46,10 +46,10 @@ export default function OverviewPage() {
 
   return (
     <div className="space-y-3">
-      <RoutineTodaySection startStr={startStr} endStr={endStr} metricEndStr={metricEndStr} period={summaryPeriod} />
-
-      {/* Tugas primer (tab Tugas → Prioritas) ditampilkan di Overview */}
+      {/* Tugas primer (tab Tugas → Prioritas) — di PALING ATAS (permintaan) */}
       <TugasPrimerSection />
+
+      <RoutineTodaySection startStr={startStr} endStr={endStr} metricEndStr={metricEndStr} period={summaryPeriod} />
     </div>
   )
 }
