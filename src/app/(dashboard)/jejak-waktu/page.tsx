@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { useJejakWaktu, useJejakWaktuNames } from "@/hooks/useJejakWaktu"
 import { useHeaderControls } from "@/components/layout/HeaderControls"
-import { cn, BRAND_COLORS } from "@/lib/utils"
+import { cn, BRAND_COLORS, MAX_JEJAK_DURATION_SECONDS } from "@/lib/utils"
 
 type Item = {
   id: string
@@ -223,7 +223,12 @@ export default function WaktuPage() {
       if (it.status === "completed") {
         secs = it.duration_seconds || 0
       } else if (it.status === "running") {
-        secs = Math.max(0, Math.round((now - new Date(it.started_at).getTime()) / 1000))
+        // Cap tampilan = batas server (12 jam) — baris kedaluwarsa otomatis
+        // ditutup server saat refetch, ini pengaman supaya angka tidak melonjak
+        secs = Math.min(
+          MAX_JEJAK_DURATION_SECONDS,
+          Math.max(0, Math.round((now - new Date(it.started_at).getTime()) / 1000))
+        )
       }
       if (secs <= 0) continue
       map.set(it.name, (map.get(it.name) || 0) + secs)
@@ -254,7 +259,10 @@ export default function WaktuPage() {
     return map
   }, [totalsByName, sorted])
 
-  const elapsed = running ? now - new Date(running.started_at).getTime() : 0
+  // Cap tampilan = batas server (12 jam) supaya timer tidak pernah menampilkan durasi berhari-hari
+  const elapsed = running
+    ? Math.min(now - new Date(running.started_at).getTime(), MAX_JEJAK_DURATION_SECONDS * 1000)
+    : 0
 
   const handleStart = async () => {
     const trimmed = name.trim()
@@ -483,7 +491,12 @@ export default function WaktuPage() {
                           {/* Durasi */}
                           <span className="shrink-0 sm:w-[64px] sm:text-right text-sm font-bold tabular-nums text-slate-900">
                             {row.a.status === "running"
-                              ? formatElapsed(now - new Date(row.a.started_at).getTime())
+                              ? formatElapsed(
+                                  Math.min(
+                                    now - new Date(row.a.started_at).getTime(),
+                                    MAX_JEJAK_DURATION_SECONDS * 1000
+                                  )
+                                )
                               : formatDuration(row.a.duration_seconds)}
                           </span>
                           {/* Aksi — selalu tampil (mobile & desktop) */}

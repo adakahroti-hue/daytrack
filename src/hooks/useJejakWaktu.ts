@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import {
   getJejakWaktuByPeriod,
   getJejakWaktuNames,
+  getRunningActivity,
   type WaktuPeriod,
   startActivity,
   completeActivity,
@@ -16,6 +17,18 @@ export function useJejakWaktuNames() {
     queryKey: ["jejak-waktu-names"],
     queryFn: getJejakWaktuNames,
     staleTime: 60000,
+  })
+}
+
+// Card "Sedang Berjalan" di tab Overview — refetch tiap 15 dtk (sama seperti
+// tab Waktu) supaya kegiatan baru langsung terlihat tanpa buka tab-nya.
+export function useRunningActivity() {
+  return useQuery({
+    queryKey: ["jejak_waktu", "running"],
+    queryFn: getRunningActivity,
+    refetchInterval: 15000,
+    staleTime: 10000,
+    placeholderData: (prev) => prev,
   })
 }
 

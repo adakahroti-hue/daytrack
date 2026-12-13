@@ -5,7 +5,7 @@ import { id as localeId } from 'date-fns/locale'
 import { CheckCircle2, CircleDashed, Loader2, ListTodo } from 'lucide-react'
 import { useTugasPrioritas } from '@/hooks/useTugasPrioritas'
 import { cn, STATUS_SHORT_LABELS } from '@/lib/utils'
-import { RoutineCard } from './RoutineTodaySection'
+import { RoutineCard } from './RoutineCard'
 
 /**
  * Overview — Tugas Primer.

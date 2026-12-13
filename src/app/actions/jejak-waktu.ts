@@ -3,35 +3,66 @@
 import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
+import { MAX_JEJAK_DURATION_SECONDS } from "@/lib/utils"
 
 const startSchema = z.object({
   name: z.string().trim().min(1, "Nama kegiatan wajib diisi"),
 })
 
-// Auto-stop timer yang masih running (ubah jadi completed + hitung durasi)
-async function autoStopRunning(supabase: Awaited<ReturnType<typeof createClient>>, userId: string) {
-  const { data: running } = await supabase
+// Tutup timer yang masih running (ubah jadi completed + hitung durasi).
+// Mode:
+//  - "all"     → tutup SEMUA baris running, TANPA limit (dipakai saat aktivitas
+//                baru dimulai; dulu pakai limit(1) sehingga baris kedua+ nyangkut)
+//  - "expired" → tutup hanya yang sudah lewat batas 12 jam (dipakai saat data
+//                dibaca / app dibuka, biar timer lama tidak nyangkut selamanya)
+// Durasi SELALU di-cap MAX_JEJAK_DURATION_SECONDS (12 jam) supaya tidak pernah
+// ada durasi berhari-hari walau app tidak dibuka berminggu-minggu.
+async function closeRunningTimers(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  mode: "all" | "expired"
+): Promise<number> {
+  const now = Date.now()
+
+  let query = supabase
     .from("jejak_waktu")
     .select("id, started_at")
     .eq("user_id", userId)
     .eq("status", "running")
-    .limit(1)
+  if (mode === "expired") {
+    query = query.lte("started_at", new Date(now - MAX_JEJAK_DURATION_SECONDS * 1000).toISOString())
+  }
 
-  if (running && running.length > 0) {
-    const r = running[0]
+  const { data, error } = await query
+  if (error) throw new Error(error.message)
+  const running = (data ?? []) as { id: string; started_at: string }[]
+  if (running.length === 0) return 0
+
+  let closed = 0
+  for (const r of running) {
     const start = new Date(r.started_at).getTime()
-    const end = Date.now()
-    const durationSeconds = Math.max(0, Math.round((end - start) / 1000))
-    await supabase
+    // elapsed di-cap ke batas: baris kedaluwarsa jadi tepat 12 jam,
+    // baris yang masih muda tetap memakai durasi aslinya
+    const durationSeconds = Math.min(
+      MAX_JEJAK_DURATION_SECONDS,
+      Math.max(0, Math.round((now - start) / 1000))
+    )
+    const { error: updateError } = await supabase
       .from("jejak_waktu")
       .update({
-        ended_at: new Date(end).toISOString(),
+        // ended_at ikut start + durasi (tercap) supaya timeline tetap masuk akal,
+        // bukan membentang berhari-hari sampai "now"
+        ended_at: new Date(start + durationSeconds * 1000).toISOString(),
         duration_seconds: durationSeconds,
         status: "completed",
       })
       .eq("id", r.id)
       .eq("user_id", userId)
+      .eq("status", "running") // jangan timpa baris yang keburu ditutup di tempat lain
+    if (updateError) throw new Error(updateError.message)
+    closed++
   }
+  return closed
 }
 
 export type JejakWaktu = {
@@ -105,6 +136,14 @@ export async function getJejakWaktuByPeriod(period: WaktuPeriod = "harian", anch
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error("Unauthorized")
+  // Self-heal saat data dibaca (app dibuka / refetch tiap 15 detik): tutup timer
+  // yang sudah kedaluwarsa (> 12 jam) supaya tidak nyangkut selamanya.
+  // Best-effort — kegagalan di sini tidak boleh menjatuhkan halaman.
+  try {
+    await closeRunningTimers(supabase, user.id, "expired")
+  } catch (e) {
+    console.error("jejak_waktu: gagal menutup timer kedaluwarsa", e)
+  }
   const { start, end } = getPeriodRange(period, anchor)
   let query = supabase
     .from("jejak_waktu")
@@ -138,14 +177,38 @@ export async function getJejakWaktuNames(): Promise<string[]> {
   return out
 }
 
+// Kegiatan yang SEDANG BERJALAN — dipakai card "Sedang Berjalan" di Overview.
+// Self-heal timer kedaluwarsa dulu (best-effort), lalu baca baris running terbaru.
+export async function getRunningActivity(): Promise<JejakWaktu | null> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error("Unauthorized")
+
+  try {
+    await closeRunningTimers(supabase, user.id, "expired")
+  } catch (e) {
+    console.error("jejak_waktu: gagal menutup timer kedaluwarsa", e)
+  }
+
+  const { data, error } = await supabase
+    .from("jejak_waktu")
+    .select("id, user_id, name, started_at, ended_at, duration_seconds, status, created_at, updated_at")
+    .eq("user_id", user.id)
+    .eq("status", "running")
+    .order("started_at", { ascending: false })
+    .limit(1)
+  if (error) throw new Error(error.message)
+  return ((data ?? [])[0] as JejakWaktu) ?? null
+}
+
 export async function startActivity(input: unknown) {
   const validated = startSchema.parse(input)
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error("Unauthorized")
 
-  // Jika masih ada timer lama yang jalan, auto-stop dulu
-  await autoStopRunning(supabase, user.id)
+  // Tutup SEMUA timer yang masih jalan (tanpa limit) + durasi di-cap 12 jam
+  await closeRunningTimers(supabase, user.id, "all")
 
   const { error } = await supabase
     .from("jejak_waktu")
@@ -161,8 +224,8 @@ export async function continueActivity(input: unknown) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error("Unauthorized")
 
-  // Jika masih ada timer lama yang jalan, auto-stop dulu
-  await autoStopRunning(supabase, user.id)
+  // Tutup SEMUA timer yang masih jalan (tanpa limit) + durasi di-cap 12 jam
+  await closeRunningTimers(supabase, user.id, "all")
 
   const { error } = await supabase
     .from("jejak_waktu")
@@ -187,12 +250,17 @@ export async function completeActivity(id: string) {
 
   const start = new Date(current.started_at).getTime()
   const end = Date.now()
-  const durationSeconds = Math.max(0, Math.round((end - start) / 1000))
+  // Durasi di-cap batas 12 jam (pengaman bila baris sempat nyangkut lama)
+  const durationSeconds = Math.min(
+    MAX_JEJAK_DURATION_SECONDS,
+    Math.max(0, Math.round((end - start) / 1000))
+  )
 
   const { error } = await supabase
     .from("jejak_waktu")
     .update({
-      ended_at: new Date(end).toISOString(),
+      // ended_at ikut start + durasi (tercap) supaya timeline tetap masuk akal
+      ended_at: new Date(start + durationSeconds * 1000).toISOString(),
       duration_seconds: durationSeconds,
       status: "completed",
     })

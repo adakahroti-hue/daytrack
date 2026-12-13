@@ -315,6 +315,18 @@ export function isOverdue(deadline: string | null, status: string): boolean {
 // Time tracking helpers
 // ============================================
 
+// ============================================
+// Jejak Waktu (tab Waktu) — batas durasi timer
+// ============================================
+
+/**
+ * Batas wajar durasi SATU baris timer jejak_waktu: 12 jam (detik).
+ * Timer yang tidak pernah ditutup (app tidak dibuka lama) di-close otomatis
+ * dengan durasi di-cap ke angka ini, supaya tidak pernah ada durasi berhari-hari.
+ * Dipakai di server action (src/app/actions/jejak-waktu.ts) dan UI tab Waktu.
+ */
+export const MAX_JEJAK_DURATION_SECONDS = 12 * 60 * 60
+
 /**
  * Hitung durasi real (menit) dari started_at ke completed_at
  */
