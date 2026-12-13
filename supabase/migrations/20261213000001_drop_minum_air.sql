@@ -36,18 +36,25 @@ $$;
 GRANT EXECUTE ON FUNCTION public.get_overview_data(date, date) TO authenticated;
 
 -- ===== 2) Pengaman: batal kalau masih ada fungsi lain yang membaca minum_air =====
+-- REVISI: versi pertama memakai pg_get_functiondef(p.oid) dan GAGAL di Supabase
+-- dengan error 42809 "array_agg/max is an aggregate function" — fungsi bawaan
+-- Postgres itu memang error saat barisnya adalah fungsi AGREGAT (sum/max/array_agg),
+-- dan query-nya menelusuri seluruh pg_proc sehingga pasti ketemu. Diverifikasi
+-- lokal di PostgreSQL 16.16 (reproduksi identik), lalu diganti ke kolom prosrc.
 DO $$
+DECLARE
+  v_sisa text;
 BEGIN
-  IF EXISTS (
-    SELECT 1
-      FROM pg_proc p
-      JOIN pg_namespace n ON n.oid = p.pronamespace
-     WHERE n.nspname = 'public'
-       AND pg_get_functiondef(p.oid) ILIKE '%minum_air%'
-  ) THEN
+  SELECT COALESCE(string_agg(p.proname, ', '), '') INTO v_sisa
+    FROM pg_proc p
+   WHERE p.pronamespace = 'public'::regnamespace
+     AND p.prosrc ILIKE '%minum_air%';
+
+  IF v_sisa <> '' THEN
     RAISE EXCEPTION
-      'GAGAL: masih ada fungsi public yang mereferensikan tabel minum_air. '
-      'Recreate fungsi itu TANPA referensi minum_air dulu, baru jalankan script ini lagi.';
+      'GAGAL: masih ada fungsi public yang menyebut minum_air: %. '
+      'Recreate fungsi itu TANPA referensi minum_air dulu, baru jalankan script ini lagi.',
+      v_sisa;
   END IF;
 END $$;
 
