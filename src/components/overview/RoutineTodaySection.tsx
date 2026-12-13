@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Check, Minus, Mosque, BookOpen, GlassWater, Shield, Moon, ArrowRight, Sun, PersonStanding } from 'lucide-react'
+import { Check, Minus, Mosque, BookOpen, Shield, Moon, ArrowRight, Sun, PersonStanding } from 'lucide-react'
 import { format, differenceInCalendarDays } from 'date-fns'
 import { id } from 'date-fns/locale'
 import { cn } from '@/lib/utils'
@@ -31,26 +31,10 @@ const SUNNAH_TIMES = [
   { key: 'tahajud', label: 'Tahajud' },
 ] as const
 
-const WATER_SESSIONS = [
-  { key: 'setelah_bangun', label: 'Setelah Bangun' },
-  { key: 'setelah_dzuhur', label: 'Setelah Dzuhur' },
-  { key: 'setelah_ashar', label: 'Setelah Ashar' },
-  { key: 'setelah_maghrib', label: 'Setelah Maghrib' },
-  { key: 'sebelum_tidur', label: 'Sebelum Tidur' },
-] as const
-
-const WATER_PILL_LABELS: Record<string, string> = {
-  setelah_bangun: 'Bangun', setelah_dzuhur: 'Dzuhur', setelah_ashar: 'Ashar',
-  setelah_maghrib: 'Maghrib', sebelum_tidur: 'Tidur',
-}
-
 const QURAN_PILL_LABELS: Record<string, string> = {
   setelah_subuh: 'Subuh', setelah_dzuhur: 'Dzuhur', setelah_ashar: 'Ashar',
   setelah_maghrib: 'Maghrib', setelah_isya: 'Isya',
 }
-
-const TARGET_GELAS = 5
-const ML_PER_GELAS = 250
 
 function RoutineCard({
   tint,
@@ -298,15 +282,6 @@ export function RoutineTodaySection({ startStr, endStr, metricEndStr, period }: 
   )
 
 
-  // Minum Air
-  const waterEntries = ov.water ?? []
-  const totalMl = waterEntries.reduce((sum, e) => sum + (e.jumlah_ml || 0), 0)
-  const gelas = Math.round(totalMl / ML_PER_GELAS)
-
-  const waterPerSesi = WATER_SESSIONS.map(s =>
-    waterEntries.filter(e => e.waktu_minum === s.key && e.status === 'sudah').length
-  )
-
   // Checklist
   const tidurEntries = ov.tidur ?? []
   // Tidur — data jam & durasi
@@ -464,50 +439,6 @@ export function RoutineTodaySection({ startStr, endStr, metricEndStr, period }: 
         {/* Kesehatan — dipindah ke paling bawah */}
         <RoutineCard tint="bg-white border-slate-200" icon={Shield} iconColor="text-sky-500" title="Habit" hideIcon className="order-4">
           <div className="mt-3">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div className="min-w-0 lg:flex-1">
-                <div className="min-w-0">
-                  {/* Rev: ikon panah di sebelah kanan teks nama section */}
-                  <div className="flex items-center gap-1">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 flex items-center gap-1">
-                      Minum Air
-                    </p>
-                    <Link href="/minum-air" aria-label="Buka tab Minum Air" className="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors shrink-0">
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
-
-                  {isHarian && gelas >= TARGET_GELAS && (
-                    <p className="text-xs text-slate-500 mt-1">
-                      Target tercapai 🎉
-                    </p>
-                  )}
-                </div>
-              </div>
-              <div className="grid grid-cols-5 gap-x-2 lg:gap-x-6 shrink-0 w-full lg:w-auto">
-                {WATER_SESSIONS.map((s, i) => {
-                  const done = isHarian ? waterPerSesi[i] > 0 : waterPerSesi[i] >= daysElapsed
-                  return (
-                    <div key={s.key} className="flex flex-col items-center gap-0.5 min-w-0">
-                      <span className="text-xs leading-tight text-slate-500">{WATER_PILL_LABELS[s.key] ?? s.label}</span>
-                      {isWeekly ? (
-                        <XyDonut value={waterPerSesi[i]} target={daysElapsed} color="#111827" size={40} />
-                      ) : isHarian ? (
-                        done
-                          ? <Check className="h-3 w-3 text-slate-900" />
-                          : <Minus className="h-3 w-3 text-slate-300" />
-                      ) : (
-                        <span className={cn('text-[11px] font-semibold tabular-nums', done ? 'text-slate-900' : 'text-slate-500')}>
-                          {waterPerSesi[i]}/{daysElapsed}
-                        </span>
-                      )}
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-          </div>
-          <div className="mt-4 pt-4 border-t border-slate-100">
             <div className="mt-1.5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="min-w-0 flex items-center gap-3">
 

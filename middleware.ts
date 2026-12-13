@@ -33,7 +33,7 @@ export async function middleware(request: NextRequest) {
   // Protected routes — semua halaman dashboard (kecuali auth & root)
   const protectedPaths = [
     '/overview', '/sholat', '/quran', '/doa', '/syukur', '/tidur', '/masalah',
-    '/minum-air', '/pmo', '/kesenangan', '/tugas', '/alquran', '/goal',
+    '/pmo', '/kesenangan', '/tugas', '/alquran', '/goal',
     '/catatan', '/arus-kas', '/makan', '/sedekah', '/sholat-sunnah',
     '/mental-block', '/jejak-waktu', '/keranjang',
   ]

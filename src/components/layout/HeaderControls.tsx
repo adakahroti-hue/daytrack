@@ -77,7 +77,7 @@ function getCategoryFromPath(pathname: string): string {
   if (pathname === '/overview') return 'overview'
   if (pathname.startsWith('/tugas')) return 'tugas'
   if (pathname.startsWith('/sholat') || pathname.startsWith('/quran')) return 'ibadah'
-  if (pathname.startsWith('/tidur') || pathname.startsWith('/minum-air')) return 'kesehatan'
+  if (pathname.startsWith('/tidur')) return 'kesehatan'
   if (pathname.startsWith('/masalah') || pathname.startsWith('/pmo') || pathname.startsWith('/kesenangan') || pathname.startsWith('/mental-block')) return 'mental'
   if (pathname.startsWith('/goal')) return 'goal'
   if (pathname.startsWith('/arus-kas')) return 'keuangan'
@@ -97,7 +97,6 @@ function getSubPageFromPath(pathname: string): string | null {
   if (pathname.startsWith('/sholat')) return 'sholat'
   if (pathname.startsWith('/quran')) return 'quran'
   if (pathname.startsWith('/tidur')) return 'tidur'
-  if (pathname.startsWith('/minum-air')) return 'minum-air'
   if (pathname.startsWith('/masalah')) return 'masalah'
   if (pathname.startsWith('/mental-block')) return 'mental-block'
   if (pathname.startsWith('/pmo')) return 'pmo'
@@ -133,7 +132,6 @@ function getCategoryTitle(category: string, period: Period, subPage: string | nu
   if (category === 'kesehatan' && subPage) {
     switch (subPage) {
       case 'tidur': return 'Tidur'
-      case 'minum-air': return 'Minum Air'
     }
   }
   if (category === 'mental' && subPage) {
@@ -204,7 +202,6 @@ function getCategoryDescription(category: string, period: Period, subPage: strin
   if (category === 'kesehatan' && subPage) {
     switch (subPage) {
       case 'tidur': return 'Pantau pola tidur Anda'
-      case 'minum-air': return 'Catat konsumsi air minum harian'
     }
   }
   if (category === 'mental' && subPage) {

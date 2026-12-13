@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Menu, X, Plus, RefreshCw, Calendar, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Clock, CalendarDays, CalendarRange, CheckCircle2, Trophy, LayoutDashboard, BookOpen, BookMarked, Mosque, Moon, GlassWater, Shield, Smile, Target, History, Brain, Flame, ListMusic, StickyNote, Timer, Search, ListChecks, Flag } from 'lucide-react'
+import { Menu, X, Plus, RefreshCw, Calendar, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Clock, CalendarDays, CalendarRange, CheckCircle2, Trophy, LayoutDashboard, BookOpen, BookMarked, Mosque, Moon, Shield, Smile, Target, History, Brain, Flame, ListMusic, StickyNote, Timer, Search, ListChecks, Flag } from 'lucide-react'
 import { format } from 'date-fns'
 import { id } from 'date-fns/locale'
 import { usePathname } from 'next/navigation'
@@ -83,7 +83,6 @@ const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   '/sholat': Mosque,
   '/quran': BookOpen,
   '/tidur': Moon,
-  '/minum-air': GlassWater,
   '/masalah': Shield,
   '/mental-block': Brain,
   '/pmo': Shield,
@@ -167,7 +166,6 @@ export function Header({ onMenuClick }: HeaderProps) {
 
   const isSholat = pathname === '/sholat' || pathname === '/sholat-sunnah'
   const isQuran = pathname === '/quran'
-  const isMinumAir = pathname === '/minum-air'
   const isTidur = pathname === '/tidur'
   const isPmo = pathname === '/pmo'
   const isMasalah = pathname === '/masalah'
@@ -202,13 +200,12 @@ export function Header({ onMenuClick }: HeaderProps) {
     isSedekahBaru ||
     isSholat ||
     isQuran ||
-    isMinumAir ||
     isPmo ||
     isTidur
   // Semua tab bergaya tabel Quran memakai toolbar navigasi tanggal + toggle periode di header.
   // Journal-type tabs sengaja TIDAK masuk isTableTab: data di-fetch semua (fetch all), tidak
   // terpengaruh filter waktu — termasuk Mental Block, Refleksi (masalah) & Playlist (kesenangan).
-  const isTableTab = isSholat || isQuran || isMinumAir || isTidur || isPmo
+  const isTableTab = isSholat || isQuran || isTidur || isPmo
   // Revisi: tombol show/hide filter tanggal — toggle & navigasi tanggal mobile baru tampil setelah diklik
   const [showMobileControls, setShowMobileControls] = useState(false)
 
@@ -291,7 +288,7 @@ export function Header({ onMenuClick }: HeaderProps) {
       )}
 
       {/* Page title & description — disembunyikan di tab yang punya header/konten sendiri */}
-      {!(isOverviewPage || isGoal || isWaktu || isHariIni || isSemua || isPrioritas || isMasalah || isArusKasBaru || isSedekahBaru || isMentalBlock || isSholat || isQuran || isMinumAir || isPmo || isTidur || isKesenangan || isCatatan || isAlquran) && (
+      {!(isOverviewPage || isGoal || isWaktu || isHariIni || isSemua || isPrioritas || isMasalah || isArusKasBaru || isSedekahBaru || isMentalBlock || isSholat || isQuran || isPmo || isTidur || isKesenangan || isCatatan || isAlquran) && (
       <div className="flex-1 min-w-0">
         <h1 className="flex items-center gap-2 text-lg font-semibold truncate">
           {(() => {

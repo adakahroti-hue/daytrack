@@ -22,13 +22,6 @@ export interface OverviewQuranRow {
   status: string | null
 }
 
-/** Row minum air — jumlah ml + sesi minum. */
-export interface OverviewWaterRow {
-  jumlah_ml: number
-  waktu_minum: string
-  status: string | null
-}
-
 /** Row checklist harian (pmo, pmo_all). */
 export interface OverviewStatusRow {
   status: string | null
@@ -59,7 +52,6 @@ export interface OverviewData {
   prayer: OverviewSholatRow[]
   quran: OverviewQuranRow[]
   sunnah: OverviewSunnahRow[]
-  water: OverviewWaterRow[]
   pmo: OverviewStatusRow[]
   pmo_all: OverviewStatusRow[]
   tidur: OverviewTidurRow[]
@@ -74,7 +66,7 @@ async function fetchOverviewData(start: string, end: string): Promise<OverviewDa
   })
   if (error) throw new Error(error.message)
   return (data as OverviewData) || {
-    prayer: [], quran: [], sunnah: [], water: [],
+    prayer: [], quran: [], sunnah: [],
     pmo: [], pmo_all: [], tidur: [], masalah: [],
   }
 }

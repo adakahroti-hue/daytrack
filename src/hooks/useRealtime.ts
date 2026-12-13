@@ -219,13 +219,6 @@ export function useTidurRealtime(queryKeys: string[][] = [['tidur']]) {
   })
 }
 
-export function useMinumAirRealtime(queryKeys: string[][] = [['minum_air']]) {
-  return useRealtime({
-    table: 'minum_air',
-    queryKeys,
-  })
-}
-
 export function useMasalahRealtime(queryKeys: string[][] = [['refleksi']]) {
   return useRealtime({
     table: 'refleksi',
@@ -279,14 +272,6 @@ export function useTidurLogRealtime(dateKey: string) {
   })
 }
 
-export function useMinumAirLogRealtime(dateKey: string) {
-  return useRealtime({
-    table: 'minum_air',
-    filter: `tanggal=eq.${dateKey}`,
-    queryKeys: [['minum_air', dateKey], ['minum_air', 'range']],
-  })
-}
-
 export function usePmoLogRealtime(dateKey: string) {
   return useRealtime({
     table: 'pmo',
@@ -304,7 +289,7 @@ export function useOverviewRealtime() {
 
   useEffect(() => {
     const supabase = supabaseRef.current
-    const tables = ['tugas', 'sholat', 'quran', 'tidur', 'minum_air', 'refleksi', 'pmo', 'fun_queue', 'improvement_backlog']
+    const tables = ['tugas', 'sholat', 'quran', 'tidur', 'refleksi', 'pmo', 'fun_queue', 'improvement_backlog']
     
     // Use stable channel name
     const channelName = `daytrack:overview:all`
