@@ -21,11 +21,16 @@ import { cn, STATUS_SHORT_LABELS } from '@/lib/utils'
 const URUTAN_STATUS: Record<string, number> = { belum: 0, proses: 1, selesai: 2 }
 const URUTAN_PRIORITAS: Record<string, number> = { p1: 0, p2: 1, p3: 2, p4: 3 }
 
+/**
+ * Prioritas di tab Tugas TIDAK ditulis sebagai teks (P1/P2/...) — ia
+ * disampaikan lewat WARNA. Supaya Overview konsisten, pakai border kiri
+ * dengan palet yang sama dengan `getMissionPriorityBorder` di lib/utils.
+ */
 const WARNA_PRIORITAS: Record<string, string> = {
-  p1: 'bg-red-100 text-red-700',
-  p2: 'bg-amber-100 text-amber-700',
-  p3: 'bg-sky-100 text-sky-700',
-  p4: 'bg-slate-100 text-slate-600',
+  p1: 'border-l-4 border-red-400',
+  p2: 'border-l-4 border-amber-400',
+  p3: 'border-l-4 border-sky-400',
+  p4: 'border-l-4 border-green-400',
 }
 
 function StatusDot({ status }: { status: string }) {
@@ -94,7 +99,13 @@ export function TugasPrimerSection() {
       ) : (
         <ul className="divide-y divide-slate-100">
           {tampil.map((t) => (
-            <li key={t.id} className="flex items-center gap-3 px-4 sm:px-5 py-2.5">
+            <li
+              key={t.id}
+              className={cn(
+                'flex items-center gap-3 pl-3 pr-4 sm:pr-5 py-2.5 border-l-4 border-transparent',
+                WARNA_PRIORITAS[t.prioritas] ?? 'border-l-4 border-slate-300'
+              )}
+            >
               <StatusDot status={t.status} />
               <span
                 className={cn(
@@ -112,14 +123,6 @@ export function TugasPrimerSection() {
                   {tanggalPendek(t.tanggal)}
                 </span>
               )}
-              <span
-                className={cn(
-                  'text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0',
-                  WARNA_PRIORITAS[t.prioritas] ?? 'bg-slate-100 text-slate-600'
-                )}
-              >
-                {t.prioritas.toUpperCase()}
-              </span>
             </li>
           ))}
         </ul>
