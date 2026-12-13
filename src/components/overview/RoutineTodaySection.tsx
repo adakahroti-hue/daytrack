@@ -340,21 +340,6 @@ export function RoutineTodaySection({ startStr, endStr, metricEndStr, period }: 
   return (
     <section>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        {/* Refleksi — list semua (tak dipengaruhi filter); disembunyikan saat tak ada data sama sekali */}
-        {refleksiList.length > 0 && (
-        <RoutineCard tint="bg-white border-slate-200" icon={PersonStanding} iconColor="text-slate-700" title="Refleksi" href="/masalah" linkColor="text-slate-700 hover:text-slate-900" className="col-span-1 order-1" hideIcon arrowAdjacent>
-            <ul className="space-y-1.5 max-h-[7.5rem] overflow-y-auto pr-1">
-              {refleksiList.map((r) => (
-                <li key={r.id} className="flex items-start gap-2 text-sm text-slate-600 px-3 py-2 rounded-lg border border-slate-100 bg-slate-50/50">
-                  <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-slate-800 shrink-0" />
-                  <span className="line-clamp-2 min-w-0">{r.masalah}</span>
-                </li>
-              ))}
-            </ul>
-        </RoutineCard>
-        )}
-
-
         {/* Ibadah — baris 2 (setelah Keuangan & Hoki) */}
         <RoutineCard tint="bg-white border-slate-200" icon={Mosque} iconColor="text-emerald-500" title="Ibadah" hideIcon className="order-3">
           <div className="mt-3">
@@ -568,6 +553,21 @@ export function RoutineTodaySection({ startStr, endStr, metricEndStr, period }: 
             </div>
           </div>
         </RoutineCard>
+
+        {/* Refleksi — list semua (tak dipengaruhi filter); disembunyikan saat tak ada data sama sekali.
+            Rev: card ini diminta diletakkan PALING AKHIR (setelah Habit). */}
+        {refleksiList.length > 0 && (
+        <RoutineCard tint="bg-white border-slate-200" icon={PersonStanding} iconColor="text-slate-700" title="Refleksi" href="/masalah" linkColor="text-slate-700 hover:text-slate-900" className="col-span-1 order-5" hideIcon arrowAdjacent>
+            <ul className="space-y-1.5 max-h-[7.5rem] overflow-y-auto pr-1">
+              {refleksiList.map((r) => (
+                <li key={r.id} className="flex items-start gap-2 text-sm text-slate-600 px-3 py-2 rounded-lg border border-slate-100 bg-slate-50/50">
+                  <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-slate-800 shrink-0" />
+                  <span className="line-clamp-2 min-w-0">{r.masalah}</span>
+                </li>
+              ))}
+            </ul>
+        </RoutineCard>
+        )}
 
       </div>
     </section>
