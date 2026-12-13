@@ -7,7 +7,6 @@ import { id } from 'date-fns/locale'
 import { cn } from '@/lib/utils'
 import { useOverviewData, type OverviewData } from "@/hooks/useOverviewData"
 import { RoutineCard } from './RoutineCard'
-import { SedangBerjalanCard } from './SedangBerjalanCard'
 import { PERIOD_LABEL, type OverviewPeriod } from './FocusTodaySection'
 
 // ─── Revisi batch 18: section "Rutinitas" untuk tab Overview (tema hitam-putih) ───
@@ -258,8 +257,6 @@ export function RoutineTodaySection({ startStr, endStr, metricEndStr, period }: 
   return (
     <section>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        {/* Sedang Berjalan — kegiatan live dari tab Waktu (sembunyi saat tak ada timer jalan) */}
-        <SedangBerjalanCard />
         {/* Ibadah — baris 2 (setelah Keuangan & Hoki) */}
         <RoutineCard tint="bg-white border-slate-200" icon={Mosque} iconColor="text-emerald-500" title="Ibadah" hideIcon className="order-3">
           <div className="mt-3">

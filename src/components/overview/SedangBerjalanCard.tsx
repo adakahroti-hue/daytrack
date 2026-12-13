@@ -59,7 +59,7 @@ export function SedangBerjalanCard() {
       title="Sedang Berjalan"
       href="/jejak-waktu"
       linkColor="text-slate-700 hover:text-slate-900"
-      className="col-span-1 order-1"
+      className="col-span-1"
       hideIcon
       arrowAdjacent
     >
