@@ -3,7 +3,7 @@
 import { memo, useEffect, useState } from 'react'
 import { format, isBefore, startOfDay, differenceInDays } from 'date-fns'
 import { id } from 'date-fns/locale'
-import { Play, Check, CheckCircle2, MoreHorizontal, Edit, Trash2, Layers, Clock, Calendar, AlertTriangle, ArrowLeft, ArrowRight } from 'lucide-react'
+import { Play, Check, CheckCircle2, MoreHorizontal, Edit, Trash2, Layers, Clock, Calendar, AlertTriangle, ArrowLeft, ArrowRight, Square } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -77,6 +77,7 @@ function TaskCardComponent({
   onEdit,
   onDelete,
   onStatusChange,
+  onStop,
   selectionMode,
   selected,
   onToggleSelect,
@@ -89,6 +90,8 @@ function TaskCardComponent({
   onEdit: (task: TaskCardTask) => void
   onDelete: (id: string) => void
   onStatusChange: (id: string, status: TaskCardStatus) => void
+  /** Tombol Stop — hanya dikirim tab Daftar Tugas (status 'proses' → 'belum') */
+  onStop?: (id: string) => void
   selectionMode?: boolean
   selected?: boolean
   onToggleSelect?: (id: string) => void
@@ -283,22 +286,37 @@ function TaskCardComponent({
           <Badge variant="outline" className={statusBadgeClass}>
             {STATUS_SHORT_LABELS[task.status]}
           </Badge>
-          <Button
-            variant={isCompleted ? 'outline' : 'default'}
-            size="sm"
-            aria-label={primaryButtonText}
-            title={primaryButtonText}
-            className={cn(
-              'h-8 w-8 p-0 shrink-0',
-              isCompleted && 'bg-muted text-muted-foreground hover:bg-muted/80 border-border',
-              isPending && `${BRAND_COLORS.primary} ${BRAND_COLORS.primaryHover} shadow-sm`,
-              isInProgress && 'bg-green-600 hover:bg-green-700 text-white shadow-sm'
+          <div className="flex items-center gap-1.5">
+            {/* Stop — tampil hanya saat tugas sedang berjalan (permintaan Aldy) */}
+            {isInProgress && onStop && (
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label="Stop tugas"
+                title="Stop tugas"
+                className="h-8 w-8 p-0 shrink-0 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
+                onClick={() => onStop(task.id)}
+              >
+                <Square className="h-3.5 w-3.5 fill-current" />
+              </Button>
             )}
-            onClick={handlePrimaryAction}
-            disabled={primaryButtonDisabled}
-          >
-            <PrimaryButtonIcon isPending={isPending} isInProgress={isInProgress} />
-          </Button>
+            <Button
+              variant={isCompleted ? 'outline' : 'default'}
+              size="sm"
+              aria-label={primaryButtonText}
+              title={primaryButtonText}
+              className={cn(
+                'h-8 w-8 p-0 shrink-0',
+                isCompleted && 'bg-muted text-muted-foreground hover:bg-muted/80 border-border',
+                isPending && `${BRAND_COLORS.primary} ${BRAND_COLORS.primaryHover} shadow-sm`,
+                isInProgress && 'bg-green-600 hover:bg-green-700 text-white shadow-sm'
+              )}
+              onClick={handlePrimaryAction}
+              disabled={primaryButtonDisabled}
+            >
+              <PrimaryButtonIcon isPending={isPending} isInProgress={isInProgress} />
+            </Button>
+          </div>
         </div>
       </CardContent>
     </Card>

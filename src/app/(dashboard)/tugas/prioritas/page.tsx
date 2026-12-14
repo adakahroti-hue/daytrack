@@ -20,6 +20,7 @@ import {
   type TugasPrioritasRow,
 } from '@/hooks/useTugasPrioritas'
 import { useTugasPrioritasRealtime } from '@/hooks/useRealtime'
+import { useJejakWaktuSync } from '@/hooks/useJejakWaktu'
 import { useHeaderControls } from '@/components/layout/HeaderControls'
 import { useMounted } from '@/hooks/useMounted'
 
@@ -86,6 +87,7 @@ function PriorityColumn({
   onEdit,
   onDelete,
   onStatusChange,
+  onStop,
   onToggleSelect,
   onSetGroup,
   onSetJenjang,
@@ -113,6 +115,7 @@ function PriorityColumn({
   onEdit: (task: TaskCardTask) => void
   onDelete: (id: string) => void
   onStatusChange: (id: string, status: TaskCardStatus) => void
+  onStop?: (id: string) => void
   onToggleSelect?: (id: string) => void
   onSetGroup: (task: TaskCardTask) => void
   onSetJenjang: (task: TaskCardTask) => void
@@ -182,6 +185,7 @@ function PriorityColumn({
                 onEdit={onEdit}
                 onDelete={onDelete}
                 onStatusChange={onStatusChange}
+                onStop={onStop}
                 selectionMode={selectionMode}
                 selected={selectedIds.has(task.id)}
                 onToggleSelect={onToggleSelect}
@@ -224,6 +228,7 @@ function PrioritasPageClient() {
   const updateTask = useUpdateTugasPrioritas()
   const deleteTask = useDeleteTugasPrioritas()
   const toggleTaskStatus = useToggleTugasPrioritasStatus()
+  const jejakSync = useJejakWaktuSync()
 
   // Kolom: jenjang = primer (kiri) / sekunder (kanan); hanya tugas aktif (belum/proses)
   const activeTasks = useMemo(
@@ -259,6 +264,17 @@ function PrioritasPageClient() {
 
   const handleStatusChange = (id: string, status: TaskCardStatus) => {
     toggleTaskStatus.mutate({ id, status })
+
+    // Sinkron ke tab Waktu (permintaan Aldy):
+    //   "Jalankan tugas" → aktivitas berjalan bernama tugas itu muncul di tab Waktu
+    //   "Stop"/"Selesai" → aktivitas bernama tugas itu ditutup (durasi tersimpan)
+    const t = (allTasks as PriorityTask[]).find((x) => x.id === id)
+    if (!t) return
+    if (status === 'proses') {
+      jejakSync.start.mutate(t.nama)
+    } else {
+      jejakSync.stop.mutate(t.nama)
+    }
   }
 
   // Pindah tugas antar kolom (Primer <-> Sekunder)
@@ -332,6 +348,7 @@ function PrioritasPageClient() {
     onEdit: handleEdit,
     onDelete: handleDelete,
     onStatusChange: handleStatusChange,
+    onStop: (id: string) => handleStatusChange(id, 'belum'),
     onToggleSelect: undefined,
     onSetGroup: (t: TaskCardTask) => setGroupTask(t as PriorityTask),
     onSetJenjang: handleSetJenjang,

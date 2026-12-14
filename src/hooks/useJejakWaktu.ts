@@ -5,6 +5,7 @@ import {
   getJejakWaktuByPeriod,
   getJejakWaktuNames,
   getRunningActivity,
+  completeRunningActivityByName,
   type WaktuPeriod,
   startActivity,
   completeActivity,
@@ -30,6 +31,26 @@ export function useRunningActivity() {
     staleTime: 10000,
     placeholderData: (prev) => prev,
   })
+}
+
+// Dipakai tab Daftar Tugas supaya "Jalankan tugas" ikut tercatat di tab Waktu:
+//   start  → startActivity(nama tugas)  (menutup timer lama, lalu mulai baru)
+//   stop   → completeRunningActivityByName(nama tugas)
+export function useJejakWaktuSync() {
+  const qc = useQueryClient()
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["jejak_waktu"] })
+    qc.invalidateQueries({ queryKey: ["jejak-waktu"] })
+  }
+  const start = useMutation({
+    mutationFn: (name: string) => startActivity({ name }),
+    onSuccess: invalidate,
+  })
+  const stop = useMutation({
+    mutationFn: (name: string) => completeRunningActivityByName(name),
+    onSuccess: invalidate,
+  })
+  return { start, stop }
 }
 
 export function useJejakWaktu(period: WaktuPeriod = "harian", anchor: Date = new Date()) {

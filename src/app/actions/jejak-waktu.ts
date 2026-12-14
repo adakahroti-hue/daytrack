@@ -201,6 +201,47 @@ export async function getRunningActivity(): Promise<JejakWaktu | null> {
   return ((data ?? [])[0] as JejakWaktu) ?? null
 }
 
+// Dipakai tab Daftar Tugas: Stop/Selesai tugas → tutup aktivitas berjalan
+// di tab Waktu DENGAN NAMA YANG SAMA. Return true kalau ada yang ditutup.
+// (Dicari di server, bukan dari cache client, supaya tidak ada race 15 detik.)
+export async function completeRunningActivityByName(name: string): Promise<boolean> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error("Unauthorized")
+
+  const { data, error } = await supabase
+    .from("jejak_waktu")
+    .select("id, started_at")
+    .eq("user_id", user.id)
+    .eq("status", "running")
+    .eq("name", name)
+    .order("started_at", { ascending: false })
+    .limit(1)
+  if (error) throw new Error(error.message)
+  const row = (data ?? [])[0] as { id: string; started_at: string } | undefined
+  if (!row) return false
+
+  const now = Date.now()
+  const start = new Date(row.started_at).getTime()
+  const durationSeconds = Math.min(
+    MAX_JEJAK_DURATION_SECONDS,
+    Math.max(0, Math.round((now - start) / 1000))
+  )
+  const { error: updateError } = await supabase
+    .from("jejak_waktu")
+    .update({
+      ended_at: new Date(start + durationSeconds * 1000).toISOString(),
+      duration_seconds: durationSeconds,
+      status: "completed",
+    })
+    .eq("id", row.id)
+    .eq("user_id", user.id)
+    .eq("status", "running")
+  if (updateError) throw new Error(updateError.message)
+  revalidatePath("/jejak-waktu")
+  return true
+}
+
 export async function startActivity(input: unknown) {
   const validated = startSchema.parse(input)
   const supabase = await createClient()
