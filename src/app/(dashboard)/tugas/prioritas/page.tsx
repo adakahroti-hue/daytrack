@@ -263,7 +263,13 @@ function PrioritasPageClient() {
   }
 
   const handleStatusChange = (id: string, status: TaskCardStatus) => {
-    toggleTaskStatus.mutate({ id, status })
+    // "Selesai" di tab Daftar Tugas = langsung HAPUS barisnya dari database
+    // (permintaan Aldy) — tugas tidak disimpan sebagai riwayat.
+    if (status === 'selesai') {
+      deleteTask.mutate(id)
+    } else {
+      toggleTaskStatus.mutate({ id, status })
+    }
 
     // Sinkron ke tab Waktu (permintaan Aldy):
     //   "Jalankan tugas" → aktivitas berjalan bernama tugas itu muncul di tab Waktu
