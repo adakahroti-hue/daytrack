@@ -14,8 +14,9 @@ import { RoutineCard } from './RoutineCard'
  * Tugas → Prioritas). Query key ["tugas_prioritas"] sudah dipakai bersama
  * dengan tab Prioritas, jadi data selalu sinkron tanpa fetch tambahan.
  *
- * Urutan: yang belum/selesai dikerjakan dulu (belum → proses → selesai),
+ * Urutan: yang belum/selesai dikerjakan dulu (belum → proses),
  * lalu prioritas (p1 → p4), lalu tanggal. Maksimal 8 baris.
+ * Baris status 'selesai' TIDAK ditampilkan (permintaan Aldy).
  *
  * Rev: TAMPILAN disamakan dengan card Refleksi di card grid Overview —
  * judul card + panah di sebelah kanan, baris berupa pil abu-abu, dan
@@ -53,8 +54,11 @@ function tanggalPendek(tanggal: string) {
 export function TugasPrimerSection() {
   const { data = [] } = useTugasPrioritas()
 
+  // Tugas yang sudah SELESAI tidak ditampilkan lagi di dashboard
+  // (di tab Daftar Tugas, selesai = baris sudah dihapus dari database;
+  //  sisa baris 'selesai' lama tetap difilter di sini)
   const primer = data
-    .filter((t) => t.jenjang === 'primer')
+    .filter((t) => t.jenjang === 'primer' && t.status !== 'selesai')
     .sort(
       (a, b) =>
         (URUTAN_STATUS[a.status] ?? 9) - (URUTAN_STATUS[b.status] ?? 9) ||
