@@ -82,6 +82,7 @@ function getCategoryFromPath(pathname: string): string {
   if (pathname.startsWith('/goal')) return 'goal'
   if (pathname.startsWith('/sedekah')) return 'ibadah'
   if (pathname.startsWith('/keranjang')) return 'keuangan'
+  if (pathname.startsWith('/income')) return 'keuangan'
   if (pathname.startsWith('/jejak-waktu')) return 'waktu'
   return 'overview'
 }
@@ -102,6 +103,7 @@ function getSubPageFromPath(pathname: string): string | null {
   if (pathname.startsWith('/kesenangan')) return 'kesenangan'
   if (pathname.startsWith('/sedekah')) return 'sedekah'
   if (pathname.startsWith('/keranjang')) return 'keranjang'
+  if (pathname.startsWith('/income')) return 'income'
   if (pathname.startsWith('/goal')) return 'goal'
   return null
 }
@@ -148,6 +150,7 @@ function getCategoryTitle(category: string, period: Period, subPage: string | nu
   if (category === 'keuangan' && subPage) {
     switch (subPage) {
       case 'keranjang': return 'Belanja'
+      case 'income': return 'Income'
     }
   }
 
@@ -217,6 +220,7 @@ function getCategoryDescription(category: string, period: Period, subPage: strin
   if (category === 'keuangan' && subPage) {
     switch (subPage) {
       case 'keranjang': return 'Catat rencana belanja Anda'
+      case 'income': return 'Catat pemasukan Anda'
     }
   }
 

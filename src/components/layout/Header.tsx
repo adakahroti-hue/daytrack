@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Menu, X, Plus, RefreshCw, Calendar, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Clock, CalendarDays, CalendarRange, CheckCircle2, Trophy, LayoutDashboard, BookOpen, BookMarked, Mosque, Moon, Shield, Smile, Target, History, Brain, Flame, ListMusic, StickyNote, Timer, Search, ListChecks, Flag } from 'lucide-react'
+import { Menu, X, Plus, RefreshCw, Calendar, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Clock, CalendarDays, CalendarRange, CheckCircle2, Trophy, LayoutDashboard, BookOpen, BookMarked, Mosque, Moon, Shield, Smile, Target, History, Brain, Flame, ListMusic, StickyNote, Timer, Search, ListChecks, Flag, Banknote } from 'lucide-react'
 import { format } from 'date-fns'
 import { id } from 'date-fns/locale'
 import { usePathname } from 'next/navigation'
@@ -88,6 +88,7 @@ const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   '/pmo': Shield,
   '/kesenangan': Smile,
   '/goal': Target,
+  '/income': Banknote,
 }
 
 // Row tabel pmo (dari getPmoLogRange) — field yang dipakai rekor streak di header.
@@ -175,6 +176,7 @@ export function Header({ onMenuClick }: HeaderProps) {
   const isMentalBlock = pathname === '/mental-block'
 
   const isKeranjang = pathname === '/keranjang'
+  const isIncome = pathname === '/income'
   const isGoal = pathname === '/goal'
   // Rev: Keranjang (Belanja) keluar dari grup Keuangan — tak lagi ikut toolbar navigasi tanggal
 
@@ -592,6 +594,17 @@ export function Header({ onMenuClick }: HeaderProps) {
             onClick={() => headerAddAction?.()}
             className='flex-shrink-0 h-9 w-9 rounded-full text-white shadow-sm bg-slate-900 hover:bg-slate-800'
             aria-label='Tambah Wishlist'
+          >
+            <Plus className='h-4 w-4' />
+          </Button>
+        )}
+
+        {/* Income — tombol Tambah: ikon bulat hitam saja */}
+        {isIncome && (
+          <Button
+            onClick={() => headerAddAction?.()}
+            className='flex-shrink-0 h-9 w-9 rounded-full text-white shadow-sm bg-slate-900 hover:bg-slate-800'
+            aria-label='Tambah Income'
           >
             <Plus className='h-4 w-4' />
           </Button>

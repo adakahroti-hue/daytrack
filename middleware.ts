@@ -36,6 +36,7 @@ export async function middleware(request: NextRequest) {
     '/pmo', '/kesenangan', '/tugas', '/alquran', '/goal',
     '/catatan', '/makan', '/sedekah', '/sholat-sunnah',
     '/mental-block', '/jejak-waktu', '/keranjang',
+    '/income',
   ]
   const isProtectedPath = protectedPaths.some(path => request.nextUrl.pathname.startsWith(path))
 

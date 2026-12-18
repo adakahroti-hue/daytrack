@@ -47,6 +47,7 @@ import { HandCoins,
   ListMusic,
   Wallet,
   ShoppingCart,
+  Banknote,
   Target,
 
   Wrench,
@@ -105,6 +106,7 @@ const navigation: NavSection[] = [
     icon: Wallet,
     items: [
       { title: 'Wishlist', href: '/keranjang', icon: ShoppingCart },
+      { title: 'Income', href: '/income', icon: Banknote },
     ],
   },
   {
