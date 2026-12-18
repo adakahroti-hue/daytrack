@@ -25,7 +25,7 @@ export function useCreateCatatan() {
 export function useUpdateCatatan() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: { judul?: string; isi?: string; warna?: string; label?: string } }) =>
+    mutationFn: ({ id, data }: { id: string; data: { judul?: string; isi?: string; warna?: string; label?: string; images?: string[] } }) =>
       updateCatatan(id, data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["catatan"] }),
   })

@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useRef, useEffect, useMemo, type ReactNode } from "react"
-import { Pencil, Trash2, List, ListOrdered, Copy, Plus, Bold, Italic } from "lucide-react"
+import { useState, useRef, useEffect, useMemo, type ReactNode, type ChangeEvent } from "react"
+import { Pencil, Trash2, List, ListOrdered, Copy, Plus, Bold, Italic, Image as ImageIcon, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils"
 import { useCatatanAll, useCreateCatatan, useUpdateCatatan, useDeleteCatatan } from "@/hooks/useCatatan"
 import { useRealtime } from "@/hooks/useRealtime"
 import { useHeaderControls } from "@/components/layout/HeaderControls"
+import { uploadCatatanImage } from "@/lib/catatan-images"
+import { createClient } from "@/lib/supabase/client"
 
 // Palet 12 warna cerah (hindari hitam/navy). Dipakai untuk assign otomatis ke kategori.
 type CategoryColor = {
@@ -113,6 +115,7 @@ interface Note {
   isi: string
   label?: string | null
   warna: string // legacy field, dipakai fallback kalau category-color belum ter-set
+  images?: string[] | null
 }
 
 interface EditState {
@@ -120,6 +123,7 @@ interface EditState {
   judul: string
   isi: string
   label: string
+  images: string[]
   // warna tidak lagi di state — dihitung dari kategori pertama
 }
 
@@ -128,6 +132,7 @@ interface ViewState {
   judul: string
   isi: string
   label: string
+  images: string[]
   // warna dihitung dari kategori pertama
 }
 
@@ -187,6 +192,7 @@ interface Note {
   isi: string
   label?: string | null
   warna: string
+  images?: string[] | null
 }
 
 interface EditState {
@@ -194,6 +200,7 @@ interface EditState {
   judul: string
   isi: string
   label: string
+  images: string[]
   // warna tidak lagi di state — dihitung dari kategori pertama
 }
 
@@ -202,6 +209,7 @@ interface ViewState {
   judul: string
   isi: string
   label: string
+  images: string[]
   // warna dihitung dari kategori pertama
 }
 
@@ -221,6 +229,8 @@ export default function CatatanPage() {
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
   const [newKat, setNewKat] = useState("")
   const isiRef = useRef<HTMLTextAreaElement>(null)
+  const imgInputRef = useRef<HTMLInputElement>(null)
+  const [isUploading, setIsUploading] = useState(false)
   // Pencarian lewat context header — state bersama antara input (Header/desktop) & input konten (mobile)
   const { setHeaderAddAction, headerSearchQuery, setHeaderSearchQuery } = useHeaderControls()
 
@@ -316,15 +326,15 @@ export default function CatatanPage() {
     })
   }
 
-  const openAdd = () => { setNewKat(""); setEditState({ id: null, judul: "", isi: "", label: "" }) }
+  const openAdd = () => { setNewKat(""); setEditState({ id: null, judul: "", isi: "", label: "", images: [] }) }
   const openEdit = (n: Note) => {
     setNewKat("")
     const { warna, ...rest } = n
-    setEditState({ id: rest.id, judul: rest.judul, isi: rest.isi, label: rest.label ?? "" })
+    setEditState({ id: rest.id, judul: rest.judul, isi: rest.isi, label: rest.label ?? "", images: rest.images ?? [] })
   }
   const openEditFromView = (v: ViewState) => {
     setNewKat("")
-    setEditState({ id: v.id, judul: v.judul, isi: v.isi, label: v.label })
+    setEditState({ id: v.id, judul: v.judul, isi: v.isi, label: v.label, images: v.images ?? [] })
   }
 
   // Rev mobile: toggle kategori terpilih (multiselect) di dialog tambah/edit
@@ -350,7 +360,7 @@ export default function CatatanPage() {
   }
 
   const openView = (n: Note) =>
-    setViewState({ id: n.id, judul: n.judul, isi: n.isi, label: n.label ?? "" })
+    setViewState({ id: n.id, judul: n.judul, isi: n.isi, label: n.label ?? "", images: n.images ?? [] })
 
   // Rev mobile: tombol "Tambah Catatan" pindah ke header kanan atas — registrasi handler via context
   useEffect(() => {
@@ -367,6 +377,27 @@ export default function CatatanPage() {
     navigator.clipboard.writeText(text)
       .then(() => import("sonner").then(({ toast }) => toast.success("Catatan disalin")))
       .catch(() => import("sonner").then(({ toast }) => toast.error("Gagal menyalin catatan")))
+  }
+
+  // Pilih file gambar → kompres → upload ke bucket → simpan URL ke draft catatan
+  const handlePickImages = async (e: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? [])
+    e.target.value = "" // supaya file yang sama bisa dipilih lagi
+    if (files.length === 0 || !editState) return
+    setIsUploading(true)
+    try {
+      const supabase = createClient()
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error("Sesi login berakhir — logout lalu login lagi.")
+      const urls: string[] = []
+      for (const f of files) urls.push(await uploadCatatanImage(f, user.id))
+      setEditState(prev => prev ? { ...prev, images: [...prev.images, ...urls] } : prev)
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Gagal mengunggah gambar."
+      import("sonner").then(({ toast }) => toast.error(msg))
+    } finally {
+      setIsUploading(false)
+    }
   }
 
   const handleSave = async () => {
@@ -396,7 +427,7 @@ export default function CatatanPage() {
       if (editState.id) {
         await updateCatatan.mutateAsync({
           id: editState.id,
-          data: { judul: editState.judul.trim(), isi: editState.isi.trim(), label: label.trim(), warna: warnaFromCat },
+          data: { judul: editState.judul.trim(), isi: editState.isi.trim(), label: label.trim(), warna: warnaFromCat, images: editState.images },
         })
       } else {
         await createCatatan.mutateAsync({
@@ -404,6 +435,7 @@ export default function CatatanPage() {
           isi: editState.isi.trim(),
           label: label.trim(),
           warna: warnaFromCat,
+          images: editState.images,
         })
       }
       setEditState(null)
@@ -497,6 +529,7 @@ export default function CatatanPage() {
             const firstCat = cats[0]
             const c = (firstCat ? categoryColors[firstCat] : NO_CATEGORY_COLOR) ?? NO_CATEGORY_COLOR
             const isiLines = (n.isi || "").split("\n")
+            const imgs = n.images ?? []
             const isExpanded = expanded.has(n.id)
             // Preview maksimal 10 baris; jika lebih, tampilkan tombol Selengkapnya per kartu
             const MAX_LINES = 10
@@ -526,6 +559,21 @@ export default function CatatanPage() {
                   )}
                 </div>
                 <NoteLines text={isiPreview} className="mt-1 text-sm leading-snug flex-1 text-slate-900" />
+                {imgs.length > 0 && (
+                  <div className="grid grid-cols-3 gap-1 mt-1.5">
+                    {imgs.slice(0, 3).map((src, i) => (
+                      <div key={`${src}-${i}`} className="relative">
+                        <img src={src} alt="" loading="lazy"
+                          className="h-14 sm:h-16 w-full object-cover rounded border border-slate-200" />
+                        {i === 2 && imgs.length > 3 && (
+                          <span className="absolute inset-0 rounded bg-slate-900/60 text-white text-[11px] font-semibold flex items-center justify-center">
+                            +{imgs.length - 3}
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
                 {isLong && (
                   <button
                     type="button"
@@ -587,7 +635,17 @@ export default function CatatanPage() {
               )}
             </DialogTitle>
           </DialogHeader>
-          <NoteLines text={viewState?.isi ?? ""} className="text-sm leading-snug max-h-[60vh] overflow-y-auto text-slate-700" />
+          <NoteLines text={viewState?.isi ?? ""} className={cn("text-sm leading-snug text-slate-700", (viewState?.images.length ?? 0) > 0 ? "max-h-[40vh] overflow-y-auto" : "max-h-[60vh] overflow-y-auto")} />
+          {viewState && viewState.images.length > 0 && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[30vh] overflow-y-auto">
+              {viewState.images.map((src, i) => (
+                <a key={`${src}-${i}`} href={src} target="_blank" rel="noopener noreferrer" title="Buka gambar">
+                  <img src={src} alt={`Gambar ${i + 1}`} loading="lazy"
+                    className="w-full h-28 sm:h-32 object-cover rounded-lg border border-slate-200" />
+                </a>
+              ))}
+            </div>
+          )}
           {/* Rev: Edit & Salin sejajar di sebelah kanan (align right) */}
           <div className="flex items-center justify-end gap-2 pt-1">
             <Button variant="outline" size="icon" onClick={() => {
@@ -617,6 +675,8 @@ export default function CatatanPage() {
             <DialogTitle>{editState?.id ? "Edit Catatan" : "Tambah Catatan"}</DialogTitle>
           </DialogHeader>
           <div className="flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto pr-0.5">
+            <input ref={imgInputRef} type="file" accept="image/*" multiple className="hidden"
+              onChange={handlePickImages} />
             <div className="shrink-0 space-y-1.5">
               <Label htmlFor="catatan-judul">Judul</Label>
               <Input
@@ -680,6 +740,10 @@ export default function CatatanPage() {
                   className="h-7 gap-1 text-[11px] px-2" aria-label="Tambah nomor">
                   <ListOrdered className="h-3.5 w-3.5" /> Number
                 </Button>
+                <Button type="button" variant="outline" size="sm" onClick={() => imgInputRef.current?.click()} disabled={isUploading}
+                  className="h-7 gap-1 text-[11px] px-2" aria-label="Sisipkan gambar" title="Sisipkan gambar">
+                  <ImageIcon className="h-3.5 w-3.5" /> {isUploading ? "Mengunggah…" : "Gambar"}
+                </Button>
                 <Button type="button" variant="outline" size="icon" onClick={copyEdit}
                   className="ml-auto h-7 w-7 p-0 shrink-0" aria-label="Salin catatan" title="Salin catatan">
                   <Copy className="h-3.5 w-3.5" />
@@ -694,6 +758,21 @@ export default function CatatanPage() {
                 onChange={(e) => setEditState(prev => prev ? { ...prev, isi: e.target.value } : prev)}
               />
             </div>
+            {editState && editState.images.length > 0 && (
+              <div className="shrink-0 flex flex-wrap gap-2 pt-1">
+                {editState.images.map((src, i) => (
+                  <div key={`${src}-${i}`} className="relative">
+                    <img src={src} alt={`Gambar ${i + 1}`} loading="lazy"
+                      className="h-16 w-16 object-cover rounded-md border border-slate-200" />
+                    <button type="button" aria-label="Hapus gambar"
+                      onClick={() => setEditState(prev => prev ? { ...prev, images: prev.images.filter((_, j) => j !== i) } : prev)}
+                      className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-slate-900 text-white flex items-center justify-center shadow-sm">
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
             <div className="shrink-0 flex justify-end gap-2 mt-1">
               <Button variant="outline" onClick={() => setEditState(null)}>Batal</Button>
               <Button onClick={handleSave} disabled={isBusy || !editState?.judul.trim() || !editState?.isi.trim()}>
